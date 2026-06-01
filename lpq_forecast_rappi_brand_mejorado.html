@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LPQ x Rappi | Forecast impacto — Plan 90 días</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <style>
+    :root{
+      --rappi-orange:#ff5a3d;
+      --rappi-red:#ff2f55;
+      --ink:#161823;
+      --muted:#667085;
+      --line:#eaecf0;
+      --bg:#f7f8fb;
+      --card:#ffffff;
+      --cream:#fff4e8;
+      --cream-ink:#7a3f11;
+      --blue:#e4f5ff;
+      --blue-ink:#0b445c;
+      --violet:#f2ecff;
+      --violet-ink:#5633a6;
+      --green:#e8f8ef;
+      --green-ink:#187044;
+      --shadow:0 18px 50px rgba(16,24,40,.10);
+      --shadow-soft:0 8px 22px rgba(16,24,40,.07);
+      --radius-xl:28px;
+      --radius-lg:20px;
+      --radius-md:14px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 10% -10%, rgba(255,90,61,.18), transparent 28%),
+        radial-gradient(circle at 100% 0%, rgba(86,51,166,.15), transparent 25%),
+        var(--bg);
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height:1.45;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .page{
+      width:min(1180px, calc(100% - 32px));
+      margin:32px auto;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:var(--radius-xl);
+      padding:28px;
+      color:#fff;
+      background:
+        linear-gradient(135deg, rgba(255,90,61,.97), rgba(255,47,85,.97)),
+        linear-gradient(135deg, #ff5a3d, #ff2f55);
+      box-shadow:var(--shadow);
+    }
+    .hero:before{
+      content:"";
+      position:absolute;
+      inset:-80px -90px auto auto;
+      width:280px;
+      height:280px;
+      border-radius:999px;
+      background:rgba(255,255,255,.18);
+    }
+    .hero:after{
+      content:"";
+      position:absolute;
+      right:34px;
+      bottom:-62px;
+      width:190px;
+      height:190px;
+      border:1px solid rgba(255,255,255,.25);
+      border-radius:999px;
+    }
+    .hero-inner{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr auto;
+      align-items:end;
+      gap:24px;
+    }
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      margin-bottom:12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.17);
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+    }
+    .dot{
+      width:7px;
+      height:7px;
+      border-radius:999px;
+      background:#fff;
+      box-shadow:0 0 0 4px rgba(255,255,255,.18);
+    }
+    h1{
+      margin:0;
+      font-size:clamp(28px, 4vw, 48px);
+      line-height:1.02;
+      letter-spacing:-.045em;
+    }
+    .hero p{
+      max-width:760px;
+      margin:12px 0 0;
+      color:rgba(255,255,255,.84);
+      font-size:14px;
+    }
+    .brand{
+      min-width:104px;
+      text-align:right;
+      font-size:30px;
+      font-weight:900;
+      letter-spacing:-.06em;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:16px;
+      margin:18px 0;
+    }
+    .kpi{
+      position:relative;
+      overflow:hidden;
+      min-height:138px;
+      padding:20px;
+      border:1px solid rgba(255,255,255,.72);
+      border-radius:var(--radius-lg);
+      background:var(--card);
+      box-shadow:var(--shadow-soft);
+    }
+    .kpi:after{
+      content:"";
+      position:absolute;
+      right:-34px;
+      top:-34px;
+      width:118px;
+      height:118px;
+      border-radius:999px;
+      opacity:.55;
+    }
+    .kpi.base:after{background:var(--cream)}
+    .kpi.goal:after{background:var(--violet)}
+    .kpi.growth:after{background:var(--blue)}
+    .kpi-label{
+      position:relative;
+      z-index:1;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .kpi-value{
+      position:relative;
+      z-index:1;
+      margin:0;
+      font-size:42px;
+      line-height:1;
+      font-weight:850;
+      letter-spacing:-.06em;
+    }
+    .kpi.base .kpi-value{color:var(--cream-ink)}
+    .kpi.goal .kpi-value{color:var(--violet-ink)}
+    .kpi.growth .kpi-value{color:var(--blue-ink)}
+    .kpi-sub{
+      position:relative;
+      z-index:1;
+      margin-top:9px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1.25fr .75fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .panel{
+      border:1px solid rgba(234,236,240,.9);
+      border-radius:var(--radius-xl);
+      background:rgba(255,255,255,.88);
+      box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(10px);
+      overflow:hidden;
+    }
+    .panel-header{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:flex-start;
+      padding:20px 22px 14px;
+      border-bottom:1px solid var(--line);
+    }
+    .panel-title{
+      margin:0;
+      font-size:17px;
+      letter-spacing:-.02em;
+    }
+    .panel-subtitle{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      min-height:26px;
+      padding:5px 10px;
+      border-radius:999px;
+      background:var(--cream);
+      color:var(--cream-ink);
+      font-size:11px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+
+    .table-wrap{overflow-x:auto}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:860px;
+      font-size:12px;
+    }
+    th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      padding:13px 14px;
+      background:#1f2937;
+      color:#fff;
+      text-align:left;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    td{
+      padding:14px;
+      border-bottom:1px solid var(--line);
+      vertical-align:middle;
+      background:#fff;
+    }
+    tbody tr:nth-child(even) td{background:#fcfcfd}
+    tbody tr:hover td{background:#fff8f3}
+    tbody tr.total-row td{
+      background:linear-gradient(90deg, var(--cream), #fff);
+      color:var(--cream-ink);
+      font-weight:850;
+      border-bottom:none;
+    }
+    .lever{
+      font-weight:800;
+      letter-spacing:-.01em;
+    }
+    .logic{
+      color:var(--muted);
+      font-size:11.5px;
+      line-height:1.35;
+    }
+    .month{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      padding:4px 9px;
+      font-size:10px;
+      font-weight:850;
+      white-space:nowrap;
+    }
+    .m1{background:rgba(255,90,61,.14);color:#c13b1f}
+    .m2{background:var(--violet);color:var(--violet-ink)}
+    .m3{background:var(--blue);color:var(--blue-ink)}
+    .impact{
+      min-width:108px;
+      font-size:16px;
+      font-weight:900;
+      color:#10166f;
+      letter-spacing:-.035em;
+    }
+    .bar{
+      overflow:hidden;
+      width:100%;
+      height:7px;
+      margin-top:7px;
+      border-radius:999px;
+      background:rgba(255,90,61,.13);
+    }
+    .bar > span{
+      display:block;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--rappi-orange), var(--rappi-red));
+    }
+    .confidence{
+      display:inline-flex;
+      justify-content:center;
+      min-width:70px;
+      padding:5px 9px;
+      border-radius:999px;
+      font-size:10px;
+      font-weight:850;
+    }
+    .alta{background:var(--green);color:var(--green-ink)}
+    .media{background:var(--cream);color:var(--cream-ink)}
+    .cond{background:var(--violet);color:var(--violet-ink)}
+
+    .chart-card{
+      padding:18px 18px 16px;
+    }
+    .chart-frame{
+      position:relative;
+      width:100%;
+      height:315px;
+    }
+    .chart-frame.small{height:245px}
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px 18px;
+      margin-top:12px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .legend span{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+    }
+    .swatch{
+      width:18px;
+      height:6px;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--rappi-orange), var(--rappi-red));
+    }
+    .swatch.secondary{
+      background:var(--violet-ink);
+      opacity:.55;
+    }
+
+    .note{
+      padding:18px 20px;
+      border-radius:var(--radius-lg);
+      background:linear-gradient(135deg, var(--violet), #fff);
+      border:1px solid #e8ddff;
+    }
+    .note h3{
+      margin:0 0 8px;
+      color:#10166f;
+      font-size:15px;
+      letter-spacing:-.02em;
+    }
+    .note p{
+      margin:0;
+      color:var(--violet-ink);
+      font-size:12.5px;
+    }
+
+    .side-stack{
+      display:grid;
+      gap:18px;
+    }
+    .milestones{
+      padding:18px 20px;
+    }
+    .milestones h3{
+      margin:0 0 14px;
+      font-size:15px;
+      letter-spacing:-.02em;
+    }
+    .step{
+      display:grid;
+      grid-template-columns:34px 1fr;
+      gap:12px;
+      padding:12px 0;
+      border-top:1px solid var(--line);
+    }
+    .step:first-of-type{border-top:none;padding-top:0}
+    .num{
+      display:grid;
+      place-items:center;
+      width:34px;
+      height:34px;
+      border-radius:12px;
+      background:linear-gradient(135deg, var(--rappi-orange), var(--rappi-red));
+      color:#fff;
+      font-weight:900;
+      font-size:13px;
+    }
+    .step strong{display:block;font-size:13px}
+    .step span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+
+    @media (max-width: 920px){
+      .hero-inner,.layout{grid-template-columns:1fr}
+      .brand{text-align:left}
+      .kpis{grid-template-columns:1fr}
+    }
+    @media print{
+      body{background:#fff}
+      .page{width:100%;margin:0}
+      .hero,.panel,.kpi{box-shadow:none}
+      th{position:static}
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Forecast impacto · Plan 90 días</div>
+          <h1>Le Pain Quotidien x Rappi</h1>
+          <p>Escenario realista con base feb–abr 2026 de <strong>$137K/mes</strong>. Estimación aproximada para visualizar el camino de crecimiento hacia <strong>$237K</strong> en el mes 3.</p>
+        </div>
+        <div class="brand">rappi</div>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Indicadores principales">
+      <article class="kpi base">
+        <div class="kpi-label">Base actual · Prom. 3M</div>
+        <p class="kpi-value">$137K</p>
+        <div class="kpi-sub">feb–abr 2026</div>
+      </article>
+      <article class="kpi goal">
+        <div class="kpi-label">Objetivo mes 3</div>
+        <p class="kpi-value">$237K</p>
+        <div class="kpi-sub">+$100K sobre base actual</div>
+      </article>
+      <article class="kpi growth">
+        <div class="kpi-label">Crecimiento total estimado</div>
+        <p class="kpi-value">+73%</p>
+        <div class="kpi-sub">en 90 días con operación sana</div>
+      </article>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Desglose de impacto por palanca</h2>
+            <p class="panel-subtitle">Impacto incremental estimado sobre la base mensual de $137K.</p>
+          </div>
+          <span class="pill">Total: +$100K</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <colgroup>
+              <col style="width:25%">
+              <col style="width:9%">
+              <col style="width:38%">
+              <col style="width:14%">
+              <col style="width:14%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Palanca</th>
+                <th>Mes</th>
+                <th>Lógica del impacto</th>
+                <th>+ Venta MXN</th>
+                <th>Confianza</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="lever">Recuperar Satélite, Perisur y City</td>
+                <td><span class="month m1">Mes 1</span></td>
+                <td class="logic">3 tiendas a &lt;15% availability generan ~$4K. Recuperadas a 85% proyectan ~$26K. Delta = +$22K.</td>
+                <td><div class="impact">+$22K</div><div class="bar"><span style="width:88%"></span></div></td>
+                <td><span class="confidence alta">Alta</span></td>
+              </tr>
+              <tr>
+                <td class="lever">Combo Desayuno Perfecto</td>
+                <td><span class="month m1">Mes 1</span></td>
+                <td class="logic">500 órdenes × 30% adopción × delta ticket $82, de $217 a $299 = +$12K.</td>
+                <td><div class="impact">+$12K</div><div class="bar"><span style="width:48%"></span></div></td>
+                <td><span class="confidence media">Media</span></td>
+              </tr>
+              <tr>
+                <td class="lever">MOV post-primera compra · CRM</td>
+                <td><span class="month m1">Mes 1</span></td>
+                <td class="logic">545 first-orders mayo × 15% reactivación = 82 usuarios × AOV $260 = +$21K.</td>
+                <td><div class="impact">+$21K</div><div class="bar"><span style="width:84%"></span></div></td>
+                <td><span class="confidence media">Media</span></td>
+              </tr>
+              <tr>
+                <td class="lever">Tráfico orgánico Zona Esmeralda</td>
+                <td><span class="month m2">Mes 2</span></td>
+                <td class="logic">29 → 55 órdenes × AOV $440. Hoy: $13.5K → meta: $24K. Delta = +$11K.</td>
+                <td><div class="impact">+$11K</div><div class="bar"><span style="width:44%"></span></div></td>
+                <td><span class="confidence media">Media</span></td>
+              </tr>
+              <tr>
+                <td class="lever">Rediseño promos · mínimo $280</td>
+                <td><span class="month m2">Mes 2</span></td>
+                <td class="logic">200 órdenes con promo × +$25 AOV por umbral mínimo de compra = +$5K neto.</td>
+                <td><div class="impact">+$5K</div><div class="bar"><span style="width:20%"></span></div></td>
+                <td><span class="confidence alta">Alta</span></td>
+              </tr>
+              <tr>
+                <td class="lever">Campaña jueves-mañana top 5 tiendas</td>
+                <td><span class="month m2">Mes 2</span></td>
+                <td class="logic">Push 9:45am jueves → +80 órdenes/semana × 4 semanas × AOV $260 con efecto parcial = +$9K.</td>
+                <td><div class="impact">+$9K</div><div class="bar"><span style="width:36%"></span></div></td>
+                <td><span class="confidence media">Media</span></td>
+              </tr>
+              <tr>
+                <td class="lever">Campaña first-order TAM 102K</td>
+                <td><span class="month m3">Mes 3</span></td>
+                <td class="logic">+150 nuevos usuarios × AOV $260 × 1.1 frecuencia = +$43K. Se modela +$20K por efecto parcial y condición operativa.</td>
+                <td><div class="impact">+$20K</div><div class="bar"><span style="width:80%"></span></div></td>
+                <td><span class="confidence cond">Condicional</span></td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="3">Impacto total acumulado sobre base $137K</td>
+                <td>+$100K</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="side-stack">
+        <div class="panel milestones">
+          <h3>Lectura ejecutiva</h3>
+          <div class="step">
+            <div class="num">1</div>
+            <div><strong>Estabilizar operación</strong><span>Recuperar disponibilidad en tiendas críticas para desbloquear el crecimiento.</span></div>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <div><strong>Elevar ticket y recurrencia</strong><span>Combos, CRM y promos con mínimo de compra mejoran AOV y recompra.</span></div>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <div><strong>Escalar adquisición</strong><span>Campaña first-order solo si availability &gt;94% y defect rate &lt;2%.</span></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <h3>Metodología</h3>
+          <p>Escenario realista con adopción parcial de 15–30% por palanca. Sin mejora operativa, el impacto máximo realista baja a +$80K, equivalente a ~$217K total.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="layout" style="margin-top:18px">
+      <div class="panel chart-card">
+        <div class="panel-header" style="padding:0 0 14px;border-bottom:none">
+          <div>
+            <h2 class="panel-title">Cascada de crecimiento</h2>
+            <p class="panel-subtitle">De $137K a $237K por impacto acumulado de palancas.</p>
+          </div>
+        </div>
+        <div class="chart-frame">
+          <canvas id="wf" role="img" aria-label="Cascada mostrando impacto de cada palanca sobre la venta base">Cascada: base $137K + recuperar tiendas $22K + combo $12K + CRM $21K + Esmeralda $11K + promos $5K + jueves $9K + TAM $20K = $237K total.</canvas>
+        </div>
+      </div>
+
+      <div class="panel chart-card">
+        <div class="panel-header" style="padding:0 0 14px;border-bottom:none">
+          <div>
+            <h2 class="panel-title">Proyección mensual</h2>
+            <p class="panel-subtitle">Comparativo con palancas vs. tendencia actual.</p>
+          </div>
+        </div>
+        <div class="chart-frame small">
+          <canvas id="tr" role="img" aria-label="Proyección mensual con y sin palancas activadas">Proyección: sin palancas $130K mes 3; con palancas $170K mes 1, $195K mes 2, $237K mes 3.</canvas>
+        </div>
+        <div class="legend">
+          <span><i class="swatch"></i>Con palancas</span>
+          <span><i class="swatch secondary"></i>Sin palancas</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    const rappiGradient = (ctx, area) => {
+      const gradient = ctx.createLinearGradient(area.left, 0, area.right, 0);
+      gradient.addColorStop(0, '#ff5a3d');
+      gradient.addColorStop(1, '#ff2f55');
+      return gradient;
+    };
+
+    const base = 137;
+    const deltas = [22,12,21,11,5,9,20];
+    const labels = ['Base','Tiendas','Combo','CRM','Esmeralda','Promos','Jueves','TAM','Total'];
+    const running = [base];
+    deltas.forEach(d => running.push(running[running.length-1] + d));
+    const total = running[running.length-1];
+    const starts = [0, base, ...running.slice(1, -1), 0];
+    const barVals = [base, ...deltas, total];
+
+    new Chart(document.getElementById('wf'), {
+      type:'bar',
+      data:{
+        labels,
+        datasets:[
+          {label:'base invisible', data:starts, backgroundColor:'transparent', borderColor:'transparent', stack:'stack'},
+          {
+            label:'impacto',
+            data:barVals,
+            stack:'stack',
+            borderRadius:8,
+            backgroundColor:(context) => {
+              const chart = context.chart;
+              const {ctx, chartArea} = chart;
+              if (!chartArea) return '#ff5a3d';
+              if (context.dataIndex === 0) return '#ff5a3d';
+              if (context.dataIndex === labels.length - 1) return '#10166f';
+              return rappiGradient(ctx, chartArea);
+            }
+          }
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            displayColors:false,
+            callbacks:{
+              title:ctx=>ctx[0].label,
+              label:ctx=>{
+                if(ctx.datasetIndex===0) return null;
+                const value=ctx.raw;
+                if(ctx.dataIndex===0) return 'Base: $' + value + 'K';
+                if(ctx.dataIndex===labels.length-1) return 'Total: $' + value + 'K';
+                return 'Impacto incremental: +$' + value + 'K';
+              }
+            }
+          }
+        },
+        scales:{
+          x:{
+            stacked:true,
+            grid:{display:false},
+            border:{display:false},
+            ticks:{font:{size:11, weight:'700'}, color:'#667085', maxRotation:0}
+          },
+          y:{
+            stacked:true,
+            min:0,
+            max:260,
+            border:{display:false},
+            grid:{color:'rgba(102,112,133,.14)'},
+            ticks:{callback:v=>'$'+v+'K', font:{size:11}, color:'#667085'}
+          }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('tr'), {
+      type:'line',
+      data:{
+        labels:['Base','Mes 1','Mes 2','Mes 3'],
+        datasets:[
+          {
+            label:'Con palancas',
+            data:[137,170,195,237],
+            borderColor:'#ff5a3d',
+            backgroundColor:'rgba(255,90,61,.10)',
+            fill:true,
+            tension:.35,
+            pointRadius:5,
+            pointHoverRadius:7,
+            pointBackgroundColor:'#ff2f55',
+            pointBorderColor:'#fff',
+            pointBorderWidth:2,
+            borderWidth:3
+          },
+          {
+            label:'Sin palancas',
+            data:[137,135,133,130],
+            borderColor:'#5633a6',
+            backgroundColor:'transparent',
+            fill:false,
+            tension:.2,
+            pointRadius:4,
+            pointBackgroundColor:'#5633a6',
+            pointBorderColor:'#fff',
+            pointBorderWidth:2,
+            borderWidth:2,
+            borderDash:[6,5]
+          }
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            displayColors:false,
+            callbacks:{label:ctx=>ctx.dataset.label + ': $' + ctx.raw + 'K'}
+          }
+        },
+        scales:{
+          x:{
+            grid:{display:false},
+            border:{display:false},
+            ticks:{font:{size:12, weight:'700'}, color:'#667085'}
+          },
+          y:{
+            min:100,
+            max:260,
+            border:{display:false},
+            grid:{color:'rgba(102,112,133,.14)'},
+            ticks:{callback:v=>'$'+v+'K', font:{size:11}, color:'#667085'}
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
